@@ -21,6 +21,20 @@
 	--prose-p-bg: #282c34;
 	--prose-th-b: #d1d5db;
 	--prose-td-b: #e5e7eb;
+	--pele-bg: var(--bg);
+	--pele-fg: var(--prose-bd);
+	--pele-muted: var(--prose-cnt);
+	--pele-line: var(--prose-bd);
+	--pele-surface: #f3f4f6;
+	--pele-surface-alt: #e5e7eb;
+	--pele-border: #9ca3af;
+	--pele-accent: #3b82f6;
+	--pele-critical: #dc2626;
+	--pele-fg-on-light: #1f1f1f;
+	--pele-fg-on-dark: #ffffff;
+	--pele-font: "ChillRoundF", sans-serif;
+	--pele-font-mono: "Cascadia Mono", monospace;
+	--pele-radius: 0.375rem;
 }
 
 .dark {
@@ -41,6 +55,25 @@
 	--prose-pc: rgb(209 213 219 / 0.8);
 	--prose-th-b: rgb(209 213 219 / 0.8);
 	--prose-td-b: rgb(209 213 219 / 0.8);
+	--pele-surface: #1f2937;
+	--pele-surface-alt: #111827;
+	--pele-border: #4b5563;
+	--pele-accent: #6db0ec;
+	--pele-critical: #f87171;
+}
+
+[data-prose] svg.pele {
+	margin-block: 1.5rem;
+	margin-inline: auto;
+}
+
+[data-prose] .pele-error {
+	border-inline-start: 0.25rem solid var(--pele-critical);
+	padding-inline-start: 1rem;
+}
+
+[data-prose] .pele-error > p {
+	color: var(--pele-critical);
 }
 
 ::view-transition-old(root),

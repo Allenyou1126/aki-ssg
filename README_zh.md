@@ -286,7 +286,7 @@ Aki-SSG 支持[通用指令/插件语法](https://talk.commonmark.org/t/generic-
 
 #### Mermaid 图表
 
-使用语言类型为 `mermaid` 的代码块包裹的代码将被渲染为 Mermaid 图表。
+使用语言类型为 `mermaid` 的代码块编写图表。图表会由 [Pele](https://github.com/obsidianmd/pele) 在构建时渲染为静态 SVG，无需客户端 JavaScript；图表颜色会通过 CSS 变量跟随站点深色模式自动切换。
 
 ## 其他
 

@@ -288,7 +288,7 @@ The meme will be displayed as an inline image with 20% scale, loaded from `${opt
 
 #### Mermaid Graph
 
-Use language type of `mermaid` to wrap a code block as a Mermaid graph.
+Use a code block with language type `mermaid` to write a diagram. Diagrams are rendered to static SVG at build time by [Pele](https://github.com/obsidianmd/pele). No client-side JavaScript is required, and diagram colors follow the site's light/dark theme through CSS variables.
 
 ## Other
 

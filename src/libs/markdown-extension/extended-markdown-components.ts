@@ -4,7 +4,6 @@ import Meme from "@/components/ExtendedMarkdown/Meme";
 import * as Chat from "@/components/ExtendedMarkdown/Chat";
 
 import { Components } from "hast-util-to-jsx-runtime";
-import { Mermaid } from "@/components/ExtendedMarkdown/Mermaid/Mermaid";
 
 export const extended_components = {
 	bilibili: BilibiliVideo,
@@ -13,5 +12,4 @@ export const extended_components = {
 	"chat-item": Chat.Item,
 	"chat-sender": Chat.SenderItem,
 	meme: Meme,
-	mermaid: Mermaid,
 } satisfies Partial<Components>;

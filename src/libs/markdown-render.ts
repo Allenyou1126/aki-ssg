@@ -15,8 +15,6 @@ import { ShikiSpan } from "@/components/PostComponents/ShikiSpan";
 import { removePosition } from "unist-util-remove-position";
 import { remove } from "unist-util-remove";
 import { find } from "unist-util-find";
-import { visit } from "unist-util-visit";
-import { toText } from "hast-util-to-text";
 
 import rehypeMathjax from "rehype-mathjax";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
@@ -46,9 +44,8 @@ import { rehypeTableStyle } from "@/libs/rehype-extension/rehype-table-style";
 import { rehypeCodeStyle } from "@/libs/rehype-extension/rehype-code-style";
 import { rehypeHeaderStyle } from "@/libs/rehype-extension/rehype-header-style";
 import { rehypeBlockquoteStyle } from "@/libs/rehype-extension/rehype-blockquote-style";
-import {
-	rehypeMermaid,
-} from "@/libs/rehype-extension/rehype-mermaid";
+import { rehypeMermaidSource } from "@/libs/rehype-extension/rehype-mermaid";
+import { rehypePele } from "@/libs/rehype-extension/rehype-pele";
 import * as jsYaml from "js-yaml";
 
 import * as zc from "zod/v4/core";
@@ -70,7 +67,7 @@ const remarkRehypePipeline = unified().use(remarkRehype);
 
 const htmlPipeline = unified()
 	.use(rehypeSlug, {})
-	.use(rehypeMermaid)
+	.use(rehypeMermaidSource)
 	.use(rehypeShiki, {
 		theme: "night-owl",
 	})
@@ -89,7 +86,7 @@ const htmlPipeline = unified()
 			"chat-item",
 			"chat-sender",
 			"meme",
-			"mermaid",
+			"pele-diagram",
 			"mjx-container",
 			"svg",
 			"path",
@@ -117,13 +114,14 @@ const htmlPipeline = unified()
 			chat: [],
 			"chat-item": ["sender_name", "sender_avatar", "align_right"],
 			"chat-sender": ["sender_name", "sender_avatar", "align_right"],
-			mermaid: ["data-mermaid-id"],
+			"pele-diagram": ["data-pele-id"],
 			bilibili: ["bvid", "cid"],
 			meme: ["group", "mid"],
 		},
 	})
 	.use(rehypeMathjax, {})
-	.use(rehypeMathjaxPlus);
+	.use(rehypeMathjaxPlus)
+	.use(rehypePele);
 
 const rssPipeline = unified()
 	.use(rehypeSlug, {})
@@ -150,7 +148,6 @@ export function deserializeMarkdownContent(
 	content.hastTree = obj.hastTree;
 	content.mdastTree = obj.mdastTree;
 	content.rssHastTree = obj.rssHastTree;
-	content.mermaidSources = obj.mermaidSources ?? [];
 	return content;
 }
 
@@ -158,18 +155,12 @@ export class MarkdownContent implements RenderableContent {
 	hastTree: HashRoot | null = null;
 	mdastTree: MdashRoot | null = null;
 	rssHastTree: HashRoot | null = null;
-	mermaidSources: { id: string; source: string }[] = [];
-
-	get hasMermaid(): boolean {
-		return this.mermaidSources.length > 0;
-	}
 
 	serialize(): string {
 		const newObj = {
 			hastTree: this.hastTree,
 			mdastTree: this.mdastTree,
 			rssHastTree: this.rssHastTree,
-			mermaidSources: this.mermaidSources,
 		};
 		return JSON.stringify(newObj);
 	}
@@ -209,25 +200,6 @@ export class MarkdownContent implements RenderableContent {
 	}
 }
 
-function collectMermaidSources(
-	tree: HashRoot,
-): { id: string; source: string }[] {
-	const sources: { id: string; source: string }[] = [];
-	visit(tree, "element", (node) => {
-		if (
-			node.tagName === "mermaid" &&
-			node.properties &&
-			node.properties["data-mermaid-id"]
-		) {
-			const id = String(node.properties["data-mermaid-id"]);
-			const source = toText(node, { whitespace: "pre" });
-			sources.push({ id, source });
-			node.children = [];
-		}
-	});
-	return sources;
-}
-
 export async function renderMarkdownContent<T extends zc.$ZodObject>(
 	src: string,
 	metadataSchema: T,
@@ -255,7 +227,6 @@ export async function renderMarkdownContent<T extends zc.$ZodObject>(
 	content.hastTree = await htmlPipeline.run(
 		JSON.parse(JSON.stringify(rawHastTree)),
 	);
-	content.mermaidSources = collectMermaidSources(content.hastTree);
 	content.rssHastTree = await rssPipeline.run(
 		JSON.parse(JSON.stringify(rawHastTree)),
 	);
