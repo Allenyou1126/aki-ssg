@@ -49,7 +49,7 @@ import { rehypeBlockquoteStyle } from "@/libs/rehype-extension/rehype-blockquote
 import {
 	rehypeMermaid,
 } from "@/libs/rehype-extension/rehype-mermaid";
-import jsYaml from "js-yaml";
+import * as jsYaml from "js-yaml";
 
 import * as zc from "zod/v4/core";
 

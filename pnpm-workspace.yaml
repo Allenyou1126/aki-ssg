@@ -6,19 +6,7 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
 minimumReleaseAgeExclude:
-  - '@stylexswc/nextjs-plugin@0.17.0'
-  - '@stylexswc/postcss-plugin@0.17.0'
-  - '@stylexswc/rs-compiler-darwin-arm64@0.17.0'
-  - '@stylexswc/rs-compiler-darwin-x64@0.17.0'
-  - '@stylexswc/rs-compiler-linux-arm64-gnu@0.17.0'
-  - '@stylexswc/rs-compiler-linux-x64-gnu@0.17.0'
-  - '@stylexswc/rs-compiler-linux-x64-musl@0.17.0'
-  - '@stylexswc/rs-compiler-win32-arm64-msvc@0.17.0'
-  - '@stylexswc/rs-compiler-win32-x64-msvc@0.17.0'
-  - '@stylexswc/rs-compiler@0.17.0'
-  - '@stylexswc/rspack-plugin@0.17.0'
-  - '@stylexswc/turbopack-plugin@0.17.0'
-  - '@stylexswc/webpack-plugin@0.17.0'
+  - baseline-browser-mapping@2.11.38
 overrides:
   "array-includes": "npm:@nolyfill/array-includes@^1"
   "array.prototype.findlast": "npm:@nolyfill/array.prototype.findlast@^1"
@@ -43,7 +31,6 @@ overrides:
   "string.prototype.repeat": "npm:@nolyfill/string.prototype.repeat@^1"
   "string.prototype.trimend": "npm:@nolyfill/string.prototype.trimend@^1"
   "safe-buffer": "npm:@nolyfill/safe-buffer@^1"
-  "@eslint/plugin-kit": "npm:@eslint/plugin-kit@0.3.4"
-  "form-data": "npm:form-data@4.0.4"
-  "mdast-util-to-hast": "npm:mdast-util-to-hast@13.2.1"
-  "js-yaml": "npm:js-yaml@4.2.0"
+  "@eslint/plugin-kit": "npm:@eslint/plugin-kit@0.4.1"
+  "form-data": "npm:form-data@4.0.6"
+  "mdast-util-to-hast": "npm:mdast-util-to-hast@13.2.2"

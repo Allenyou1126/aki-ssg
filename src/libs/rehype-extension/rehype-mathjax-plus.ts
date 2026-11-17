@@ -12,7 +12,8 @@ const style = stylex.create({
 
 export const rehypeMathjaxPlus = () => (tree: Root) => {
 	selectAll("mjx-container > svg", tree).forEach((node) => {
-		node.properties.className = stylex.props(style.math).className;
+		const className = stylex.props(style.math).className;
+		node.properties.className = className ? [className] : undefined;
 	});
 	return tree;
 };
@@ -34,7 +35,10 @@ export const rehypeMathjaxRss = () => (tree: Root) => {
 					if (c.type !== "element" || c.tagName !== "code") {
 						return false;
 					}
-					const className = c.properties?.className;
+					const className = c.properties?.className as
+						| string
+						| string[]
+						| undefined;
 					if (!className) {
 						return false;
 					}

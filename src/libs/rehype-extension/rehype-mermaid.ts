@@ -13,7 +13,10 @@ function isMermaidElement(element: Element): boolean {
 		return false;
 	}
 
-	let className = element.properties?.className;
+	let className = element.properties?.className as
+		| string
+		| string[]
+		| undefined;
 	if (className === undefined) {
 		return false;
 	}
