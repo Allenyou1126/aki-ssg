@@ -1,6 +1,5 @@
 "use client";
-import { scrollY } from "@/libs/state-management";
-import { useAtomValue } from "jotai";
+import { useScrollYJudge } from "@/utils/useScrollYJudge";
 import * as stylex from "@stylexjs/stylex";
 
 function Icon() {
@@ -45,12 +44,12 @@ const style = stylex.create({
 });
 
 export default function GoToTop() {
-    const scroll = useAtomValue(scrollY);
+    const enabled = useScrollYJudge(500);
     return (
         <button
             title="Go to Top"
-            {...stylex.props(style.top, scroll <= 500 && style.hidden)}
-            disabled={scroll <= 500}
+            {...stylex.props(style.top, !enabled && style.hidden)}
+            disabled={!enabled}
             onClick={() => {
                 window.scrollTo({
                     left: 0,

@@ -5,13 +5,13 @@ import "@/styles/globals.css";
 import "@/styles/normalize.css";
 import { config } from "@/data/site-config";
 import Navigation from "@/components/Navigation";
-import CommonLogic from "@/components/LogicComponents/CommonLogic";
 import { initCMS } from "@/libs/content-management";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import GoToTop from "@/components/GoToTop";
 import * as stylex from "@stylexjs/stylex";
 import { themeTokens } from "@/styles/variables.stylex";
+import LogicProvider from "@/components/LogicComponents/LogicProvider";
 
 export const metadata: Metadata = {
     title: config.blog.title,
@@ -104,14 +104,17 @@ export default async function RootLayout({
                 <meta name="theme-color" content={config.style.primary_color} />
             </head>
             <body {...stylex.props(styles.body)}>
-                <Navigation links={links} />
-                <Header />
-                <main id="main" {...stylex.props(styles.main)}>
-                    <div {...stylex.props(styles.container)}>{children}</div>
-                </main>
-                <Footer />
-                <CommonLogic />
-                <GoToTop />
+                <LogicProvider>
+                    <Navigation links={links} />
+                    <Header />
+                    <main id="main" {...stylex.props(styles.main)}>
+                        <div {...stylex.props(styles.container)}>
+                            {children}
+                        </div>
+                    </main>
+                    <Footer />
+                    <GoToTop />
+                </LogicProvider>
             </body>
         </html>
     );

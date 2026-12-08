@@ -2,8 +2,8 @@
 "use client";
 import getAvatar from "@/utils/getAvatar";
 import Link from "next/link";
-import { useAtom, useAtomValue } from "jotai";
-import { darkMode, scrollY } from "@/libs/state-management";
+import { useAtom } from "jotai";
+import { darkMode } from "@/libs/state-management";
 import {
     createContext,
     MouseEventHandler,
@@ -17,6 +17,7 @@ import { config } from "@/data/site-config";
 import { darkModeAnimation } from "@/utils/darkModeAnimation";
 import * as stylex from "@stylexjs/stylex";
 import { navigationTokens } from "@/styles/variables.stylex";
+import { useScrollYJudge } from "@/utils/useScrollYJudge";
 
 const itemStyles = stylex.create({
     icon: {
@@ -322,7 +323,7 @@ export default function Navigation({
 }: {
     links: { title: string; url: string }[];
 }) {
-    const scroll = useAtomValue(scrollY);
+    const isWide = useScrollYJudge(500);
     const [expanded, setExpanded] = useState(false);
     const [navHeight, setNavHeight] = useState(5);
     const navWidth = useMemo(
@@ -370,7 +371,7 @@ export default function Navigation({
                 <div
                     {...stylex.props(
                         wrapStyles.wrapCommon,
-                        scroll > 500 ? wrapStyles.wrapWide : wrapStyles.wrap,
+                        isWide ? wrapStyles.wrapWide : wrapStyles.wrap,
                     )}>
                     <div {...stylex.props(wrapStyles.navInner)}>
                         <Link href="/">

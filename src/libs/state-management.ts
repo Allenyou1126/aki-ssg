@@ -9,5 +9,3 @@ export const darkMode = atomWithStorage<"auto" | "light" | "dark">(
 );
 
 export const isDarkMode = atom(false);
-
-export const scrollY = atom(0);
