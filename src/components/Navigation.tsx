@@ -45,9 +45,7 @@ const itemStyles = stylex.create({
         borderRadius: "9999px",
     },
     divider: {
-        // 由于 SWC 的 Bug，使用 `rgb()` 会导致 Expected 'none' value of an ident token 错误，这里使用 `oklch()` 临时规避
-        // TODO: SWC Bug 修复后更换回 `rgb()`
-        borderColor: "oklch(from var(--text) l c h / 0.3)",
+        borderColor: "rgb(from var(--text) r g b / 0.3)",
         display: {
             "@media (min-width: 768px)": "none",
         },
@@ -188,9 +186,7 @@ const wrapStyles = stylex.create({
     wrapCommon: {
         alignItems: "center",
         backdropFilter: "blur(16px)",
-        // 由于 SWC 的 Bug，使用 `rgb()` 会导致 Expected 'none' value of an ident token 错误，这里使用 `oklch()` 临时规避
-        // TODO: SWC Bug 修复后更换回 `rgb()`
-        backgroundColor: "oklch(from var(--bg) l c h / 0.8)",
+        backgroundColor: "rgb(from var(--bg) r g b / 0.8)",
         display: "flex",
         flexDirection: "column",
         flexShrink: 0,

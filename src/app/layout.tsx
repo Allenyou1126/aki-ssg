@@ -53,9 +53,7 @@ const styles = stylex.create({
     },
     container: {
         backdropFilter: "blur(16px)",
-        // 由于 SWC 的 Bug，使用 `rgb()` 会导致 Expected 'none' value of an ident token 错误，这里使用 `oklch()` 临时规避
-        // TODO: SWC Bug 修复后更换回 `rgb()`
-        backgroundColor: "oklch(from var(--bg) l c h / 0.8)",
+        backgroundColor: "rgb(from var(--bg) r g b / 0.8)",
         borderRadius: "1.5rem",
         marginBlock: "0",
         marginInline: "auto",
