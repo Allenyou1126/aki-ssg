@@ -1,0 +1,253 @@
+diff --git a/lib/chtml.js b/lib/chtml.js
+index 71c4b88565fd4cf8fb47729809c3f608f53e7290..6ab58ef4f8a1a05872acb666496fda43e12874f9 100644
+--- a/lib/chtml.js
++++ b/lib/chtml.js
+@@ -1,4 +1,17 @@
+-import {CHTML as Chtml} from 'mathjax-full/js/output/chtml.js'
++import '@mathjax/mathjax-newcm-font/js/chtml/dynamic/accents.js'
++import '@mathjax/mathjax-newcm-font/js/chtml/dynamic/arrows.js'
++import '@mathjax/mathjax-newcm-font/js/chtml/dynamic/calligraphic.js'
++import '@mathjax/mathjax-newcm-font/js/chtml/dynamic/double-struck.js'
++import '@mathjax/mathjax-newcm-font/js/chtml/dynamic/fraktur.js'
++import '@mathjax/mathjax-newcm-font/js/chtml/dynamic/marrows.js'
++import '@mathjax/mathjax-newcm-font/js/chtml/dynamic/math.js'
++import '@mathjax/mathjax-newcm-font/js/chtml/dynamic/mshapes.js'
++import '@mathjax/mathjax-newcm-font/js/chtml/dynamic/script.js'
++import '@mathjax/mathjax-newcm-font/js/chtml/dynamic/shapes.js'
++import '@mathjax/mathjax-newcm-font/js/chtml/dynamic/symbols.js'
++import '@mathjax/mathjax-newcm-font/js/chtml/dynamic/variants.js'
++
++import {CHTML as Chtml} from '@mathjax/src/js/output/chtml.js'
+ import {createPlugin} from './create-plugin.js'
+ import {createRenderer} from './create-renderer.js'
+ 
+diff --git a/lib/create-plugin.js b/lib/create-plugin.js
+index d3702edfe8c9aba4a177baad3b84d201b774766b..723cec35aef41174b8ad8c55d1c32818bf53e2b6 100644
+--- a/lib/create-plugin.js
++++ b/lib/create-plugin.js
+@@ -79,7 +79,7 @@
+  *     // …
+  *     .use(rehypeMathjaxChtml, {
+  *       chtml: {
+- *         fontURL: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/output/chtml/fonts/woff-v2'
++ *         fontURL: 'https://cdn.jsdelivr.net/npm/@mathjax/mathjax-newcm-font/chtml/fonts/woff2'
+  *       }
+  *     })
+  *     // …
+diff --git a/lib/create-renderer.js b/lib/create-renderer.js
+index 9e1aa3028d07b877e08e51c4fc0f6885de0a86b1..28f08dc9a172a0b1c07388dd135fc30fd9fd453f 100644
+--- a/lib/create-renderer.js
++++ b/lib/create-renderer.js
+@@ -1,20 +1,22 @@
+ /**
+  * @import {Element, Text} from 'hast'
+- * @import {LiteDocument} from 'mathjax-full/js/adaptors/lite/Document.js'
+- * @import {LiteElement} from 'mathjax-full/js/adaptors/lite/Element.js'
+- * @import {LiteText} from 'mathjax-full/js/adaptors/lite/Text.js'
+- * @import {MathDocument} from 'mathjax-full/js/core/MathDocument.js'
+- * @import {OutputJax} from 'mathjax-full/js/core/OutputJax.js'
+- * @import {HTMLHandler as HtmlHandler} from 'mathjax-full/js/handlers/html/HTMLHandler.js'
++ * @import {LiteDocument} from '@mathjax/src/js/adaptors/lite/Document.js'
++ * @import {LiteElement} from '@mathjax/src/js/adaptors/lite/Element.js'
++ * @import {LiteText} from '@mathjax/src/js/adaptors/lite/Text.js'
++ * @import {MathDocument} from '@mathjax/src/js/core/MathDocument.js'
++ * @import {OutputJax} from '@mathjax/src/js/core/OutputJax.js'
++ * @import {HTMLHandler as HtmlHandler} from '@mathjax/src/js/handlers/html/HTMLHandler.js'
+  * @import {Options, Renderer} from './create-plugin.js'
+  */
+ 
+ import {h} from 'hastscript'
+-import {liteAdaptor as liteAdapter} from 'mathjax-full/js/adaptors/liteAdaptor.js'
+-import {RegisterHTMLHandler as registerHtmlHandler} from 'mathjax-full/js/handlers/html.js'
+-import {AllPackages as allPackages} from 'mathjax-full/js/input/tex/AllPackages.js'
+-import {TeX as Tex} from 'mathjax-full/js/input/tex.js'
+-import {mathjax} from 'mathjax-full/js/mathjax.js'
++import {liteAdaptor as liteAdapter} from '@mathjax/src/js/adaptors/liteAdaptor.js'
++import {RegisterHTMLHandler as registerHtmlHandler} from '@mathjax/src/js/handlers/html.js'
++import {allPackages} from './tex-allpackages.js'
++import {TeX as Tex} from '@mathjax/src/js/input/tex.js'
++import {mathjax} from '@mathjax/src/js/mathjax.js'
++
++mathjax.asyncLoad = () => Promise.resolve()
+ 
+ /**
+  * Create a renderer.
+@@ -38,6 +40,15 @@ export function createRenderer(options, output) {
+       const adapter = liteAdapter()
+       handler = registerHtmlHandler(adapter)
+       document = mathjax.document('', {InputJax: input, OutputJax: output})
++      const font = /** @type {any} */ (output).font
++      if (font) {
++        const dynamicFiles = font.constructor.dynamicFiles
++        for (const name of Object.keys(dynamicFiles)) {
++          const df = dynamicFiles[name]
++          df.promise ??= Promise.resolve()
++          df.setup(font)
++        }
++      }
+     },
+     render(value, options) {
+       // Cast as this practically results in an element instead of an `MmlNode`.
+diff --git a/lib/svg.js b/lib/svg.js
+index d3c73ae00866f96ebdc20fa4267b81bd54aa702e..f35eec1531b94833edfbee02bc03d19c58e8b0cf 100644
+--- a/lib/svg.js
++++ b/lib/svg.js
+@@ -1,4 +1,17 @@
+-import {SVG as Svg} from 'mathjax-full/js/output/svg.js'
++import '@mathjax/mathjax-newcm-font/js/svg/dynamic/accents.js'       //  72 KB — accented math characters
++import '@mathjax/mathjax-newcm-font/js/svg/dynamic/arrows.js'        // 229 KB — extended arrows
++import '@mathjax/mathjax-newcm-font/js/svg/dynamic/calligraphic.js'  //  40 KB — \mathcal
++import '@mathjax/mathjax-newcm-font/js/svg/dynamic/double-struck.js' //  42 KB — \mathbb (ℝ, ℂ, ℤ)
++import '@mathjax/mathjax-newcm-font/js/svg/dynamic/fraktur.js'       //  77 KB — \mathfrak
++import '@mathjax/mathjax-newcm-font/js/svg/dynamic/marrows.js'       //  43 KB — more arrow shapes
++import '@mathjax/mathjax-newcm-font/js/svg/dynamic/math.js'          // 199 KB — extra math symbols
++import '@mathjax/mathjax-newcm-font/js/svg/dynamic/mshapes.js'       //  45 KB — math shapes
++import '@mathjax/mathjax-newcm-font/js/svg/dynamic/script.js'        //  71 KB — \mathscr
++import '@mathjax/mathjax-newcm-font/js/svg/dynamic/shapes.js'        // 111 KB — shapes and delimiters
++import '@mathjax/mathjax-newcm-font/js/svg/dynamic/symbols.js'       // 178 KB — extra symbols
++import '@mathjax/mathjax-newcm-font/js/svg/dynamic/variants.js'      //  17 KB — TeX variant characters
++
++import {SVG as Svg} from '@mathjax/src/js/output/svg.js'
+ import {createPlugin} from './create-plugin.js'
+ import {createRenderer} from './create-renderer.js'
+ 
+diff --git a/lib/tex-allpackages.js b/lib/tex-allpackages.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..820759f3c904e508ab90d98c6e6045492533b03c
+--- /dev/null
++++ b/lib/tex-allpackages.js
+@@ -0,0 +1,94 @@
++// TeX extension side-effect imports (registers each package with MathJax).
++// Includes all v4 packages except autoload (requires async asyncLoad) and
++// bboldx (requires font variant not in NCM).
++import '@mathjax/src/js/input/tex/action/ActionConfiguration.js'
++import '@mathjax/src/js/input/tex/ams/AmsConfiguration.js'
++import '@mathjax/src/js/input/tex/amscd/AmsCdConfiguration.js'
++import '@mathjax/src/js/input/tex/base/BaseConfiguration.js'
++import '@mathjax/src/js/input/tex/bbm/BbmConfiguration.js'
++// bboldx omitted — requires -bboldx font variant not in the NCM font package.
++import '@mathjax/src/js/input/tex/bbox/BboxConfiguration.js'
++import '@mathjax/src/js/input/tex/begingroup/BegingroupConfiguration.js'
++import '@mathjax/src/js/input/tex/boldsymbol/BoldsymbolConfiguration.js'
++import '@mathjax/src/js/input/tex/braket/BraketConfiguration.js'
++import '@mathjax/src/js/input/tex/bussproofs/BussproofsConfiguration.js'
++import '@mathjax/src/js/input/tex/cancel/CancelConfiguration.js'
++import '@mathjax/src/js/input/tex/cases/CasesConfiguration.js'
++import '@mathjax/src/js/input/tex/centernot/CenternotConfiguration.js'
++import '@mathjax/src/js/input/tex/color/ColorConfiguration.js'
++import '@mathjax/src/js/input/tex/colortbl/ColortblConfiguration.js'
++import '@mathjax/src/js/input/tex/colorv2/ColorV2Configuration.js'
++import '@mathjax/src/js/input/tex/configmacros/ConfigMacrosConfiguration.js'
++import '@mathjax/src/js/input/tex/dsfont/DsfontConfiguration.js'
++import '@mathjax/src/js/input/tex/empheq/EmpheqConfiguration.js'
++import '@mathjax/src/js/input/tex/enclose/EncloseConfiguration.js'
++import '@mathjax/src/js/input/tex/extpfeil/ExtpfeilConfiguration.js'
++import '@mathjax/src/js/input/tex/gensymb/GensymbConfiguration.js'
++import '@mathjax/src/js/input/tex/html/HtmlConfiguration.js'
++import '@mathjax/src/js/input/tex/mathtools/MathtoolsConfiguration.js'
++import '@mathjax/src/js/input/tex/mhchem/MhchemConfiguration.js'
++import '@mathjax/src/js/input/tex/newcommand/NewcommandConfiguration.js'
++import '@mathjax/src/js/input/tex/noerrors/NoErrorsConfiguration.js'
++import '@mathjax/src/js/input/tex/noundefined/NoUndefinedConfiguration.js'
++import '@mathjax/src/js/input/tex/physics/PhysicsConfiguration.js'
++import '@mathjax/src/js/input/tex/require/RequireConfiguration.js'
++import '@mathjax/src/js/input/tex/setoptions/SetOptionsConfiguration.js'
++import '@mathjax/src/js/input/tex/tagformat/TagFormatConfiguration.js'
++import '@mathjax/src/js/input/tex/texhtml/TexHtmlConfiguration.js'
++import '@mathjax/src/js/input/tex/textcomp/TextcompConfiguration.js'
++import '@mathjax/src/js/input/tex/textmacros/TextMacrosConfiguration.js'
++import '@mathjax/src/js/input/tex/unicode/UnicodeConfiguration.js'
++import '@mathjax/src/js/input/tex/units/UnitsConfiguration.js'
++import '@mathjax/src/js/input/tex/upgreek/UpgreekConfiguration.js'
++import '@mathjax/src/js/input/tex/verb/VerbConfiguration.js'
++
++/**
++ * All TeX packages (all v4 extensions minus autoload and bboldx).
++ *
++ * Note: `physics` redefines `\div`, `\Re`, `\Im`, and trig/log functions.
++ * `colorv2` overrides `\color` from the `color` package.
++ * Both are included to match v3's AllPackages behavior.
++ *
++ * @type {ReadonlyArray<string>}
++ */
++export const allPackages = [
++  'action',
++  'ams',
++  'amscd',
++  'base',
++  'bbm',
++  'bbox',
++  'begingroup',
++  'boldsymbol',
++  'braket',
++  'bussproofs',
++  'cancel',
++  'cases',
++  'centernot',
++  'color',
++  'colortbl',
++  'colorv2',
++  'configmacros',
++  'dsfont',
++  'empheq',
++  'enclose',
++  'extpfeil',
++  'gensymb',
++  'html',
++  'mathtools',
++  'mhchem',
++  'newcommand',
++  'noerrors',
++  'noundefined',
++  'physics',
++  'require',
++  'setoptions',
++  'tagformat',
++  'texhtml',
++  'textcomp',
++  'textmacros',
++  'unicode',
++  'units',
++  'upgreek',
++  'verb'
++]
+\ No newline at end of file
+diff --git a/package.json b/package.json
+index 0dc120fa512e9ac4bacd3520395b9dda5804b642..3d96a94cdd86987a8fd5ffd1789481a7eb95d1f8 100644
+--- a/package.json
++++ b/package.json
+@@ -7,12 +7,12 @@
+   ],
+   "dependencies": {
+     "@types/hast": "^3.0.0",
+-    "@types/mathjax": "^0.0.40",
+     "hast-util-to-text": "^4.0.0",
+     "hastscript": "^9.0.0",
+-    "mathjax-full": "^3.0.0",
+     "unified": "^11.0.0",
+     "unist-util-visit-parents": "^6.0.0",
++    "@mathjax/mathjax-newcm-font": "^4.0.0",
++    "@mathjax/src": "^4.0.0",
+     "vfile": "^6.0.0"
+   },
+   "description": "rehype plugin to transform inline and block math with MathJax",
+@@ -60,12 +60,18 @@
+     "test-api": "node --conditions development test/index.js",
+     "test": "npm run build && npm run test-api"
+   },
+-  "sideEffects": false,
++  "sideEffects": [
++    "./lib/svg.js",
++    "./lib/chtml.js",
++    "./lib/tex-packages.js",
++    "./lib/create-renderer.js"
++  ],
+   "type": "module",
+   "version": "7.1.0",
+   "xo": {
+     "prettier": true,
+     "rules": {
++      "import/no-unassigned-import": "off",
+       "unicorn/prefer-at": "off"
+     }
+   }

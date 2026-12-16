@@ -7,6 +7,7 @@ allowBuilds:
   unrs-resolver: true
 minimumReleaseAgeExclude:
   - baseline-browser-mapping@2.11.38
+  - "@allenyou/recado-sdk@0.1.0"
 overrides:
   "array-includes": "npm:@nolyfill/array-includes@^1"
   "array.prototype.findlast": "npm:@nolyfill/array.prototype.findlast@^1"
@@ -34,3 +35,6 @@ overrides:
   "@eslint/plugin-kit": "npm:@eslint/plugin-kit@0.4.1"
   "form-data": "npm:form-data@4.0.6"
   "mdast-util-to-hast": "npm:mdast-util-to-hast@13.2.2"
+  "node-fetch": "npm:node-fetch-native@latest"
+patchedDependencies:
+  rehype-mathjax: patches/rehype-mathjax.patch
