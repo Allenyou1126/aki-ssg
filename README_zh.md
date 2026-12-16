@@ -73,6 +73,11 @@ export const config: SiteConfig = createConfig({
 			enabled: "waline",
 			waline_api: ""
 		},
+		comment: { // 如下设置启用 Recado 评论
+			enabled: "recado",
+			recado_api: "",
+			site_id: ""
+		},
 		optimize: { // 优化配置
 			gravatar_mirror: "https://gravatar.com/avatar/", // Gravatar 镜像源
 			cdn_prefix: "", // 可选，加载静态资源时使用的 CDN 地址前缀（参见 next.config.ts 文件中的 assetPrefix 配置项）

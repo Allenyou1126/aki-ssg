@@ -13,8 +13,9 @@ declare type BlogConfig = {
 
 declare type DisableCommentConfig = { type: "disable" };
 declare type WalineCommentConfig = { type: "waline"; waline_api: string };
+declare type RecadoCommentConfig = { type: "recado"; recado_api: string, site_id: string };
 
-declare type CommentConfig = DisableCommentConfig | WalineCommentConfig;
+declare type CommentConfig = DisableCommentConfig | WalineCommentConfig | RecadoCommentConfig;
 
 declare type FollowConfig = {
 	user_id: string;
@@ -32,11 +33,11 @@ declare type StyleConfig = {
 declare type PartialStyleConfig = {
 	primary_color?: string;
 	header_image?:
-		| {
-				default: string;
-				dark: string;
-		  }
-		| string;
+	| {
+		default: string;
+		dark: string;
+	}
+	| string;
 };
 
 declare type OptimizeConfig = {

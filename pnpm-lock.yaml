@@ -40,6 +40,9 @@ importers:
 
   .:
     dependencies:
+      '@allenyou/recado-sdk':
+        specifier: ^0.1.0
+        version: 0.1.0(@types/hast@3.0.5)(@types/mdast@4.0.4)
       '@mathjax/mathjax-newcm-font':
         specifier: ^4.1.3
         version: 4.1.3
@@ -277,6 +280,12 @@ importers:
         version: 5.0.0
 
 packages:
+
+  '@allenyou/recado-sdk@0.1.0':
+    resolution: {integrity: sha512-XgEImnb16ELJD2WklhwNQJdGdpUEgYIlLT0+2gSbtlm2zemqMhhP1zd8ZHkvLVN8qwR5fWXZohe18MTCFZSacA==}
+    peerDependencies:
+      '@types/hast': ^3.0.0
+      '@types/mdast': ^4.0.0
 
   '@babel/code-frame@7.29.7':
     resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
@@ -2900,6 +2909,11 @@ packages:
     resolution: {integrity: sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==}
 
 snapshots:
+
+  '@allenyou/recado-sdk@0.1.0(@types/hast@3.0.5)(@types/mdast@4.0.4)':
+    dependencies:
+      '@types/hast': 3.0.5
+      '@types/mdast': 4.0.4
 
   '@babel/code-frame@7.29.7':
     dependencies:

@@ -73,6 +73,11 @@ export const config: SiteConfig = createConfig({
 			enabled: "waline",
 			waline_api: ""
 		},
+		comment: { // Or set it to enable Recado comment.
+			enabled: "recado",
+			recado_api: "",
+			site_id: ""
+		},
 		optimize: { // Some optimization configuration.
 			gravatar_mirror: "https://gravatar.com/avatar/", // Gravatar mirror to use.
 			cdn_prefix: "", // Optional, the cdn url prefix of your static assets. (Refers to assetPrefix config in next.config.ts)
