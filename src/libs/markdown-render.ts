@@ -18,7 +18,7 @@ import { find } from "unist-util-find";
 
 import rehypeMathjax from "rehype-mathjax";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
-import rehypeShiki from "@shikijs/rehype";
+import { rehypeShikiOnDemand } from "@/libs/rehype-extension/rehype-shiki";
 import rehypeSlug from "rehype-slug";
 import remarkDirective from "remark-directive";
 import remarkDirectiveRehype from "remark-directive-rehype";
@@ -68,9 +68,7 @@ const remarkRehypePipeline = unified().use(remarkRehype);
 const htmlPipeline = unified()
 	.use(rehypeSlug, {})
 	.use(rehypeMermaidSource)
-	.use(rehypeShiki, {
-		theme: "night-owl",
-	})
+	.use(rehypeShikiOnDemand)
 	.use(rehypeCodeStyle)
 	.use(rehypeTypographyFirstLastChild)
 	.use(rehypeRemoveBreakline)
