@@ -63,6 +63,7 @@ export default async function PostPage({
 	if (post === undefined) {
 		notFound();
 	}
+	const content = await cms.getPostContent(post.id);
 	return (
 		<>
 			<p {...stylex.props(styles.title)}>{post.title}</p>
@@ -74,11 +75,11 @@ export default async function PostPage({
 			</p>
 			<OutdateTip created={post.modified_at.toDateString()} />
 			<MarkdownContent>
-				{post.markdown_content.toReactNode()}
+				{content.toReactNode()}
 			</MarkdownContent>
 			<Copyright title={post.title} id={(await params).id} />
 			<Comments />
-			<Toc toc={post.markdown_content.toToc().map} />
+			<Toc toc={content.toToc()} />
 		</>
 	);
 }

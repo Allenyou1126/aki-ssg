@@ -9,8 +9,6 @@ const files_to_remove = [
 	".loading.cms.lock",
 ];
 
-await Promise.all(
-	files_to_remove
-		.map((file) => path.join(process.cwd(), file))
-		.map((file) => fs.promises.unlink(file).catch(() => {})),
-);
+// Only share artifacts within a single Next build until compiler fingerprinting exists.
+await fs.promises.rm(path.join(process.cwd(), ".cms-cache"), { recursive: true, force: true });
+await Promise.all(files_to_remove.map(file => fs.promises.rm(file, { force: true })));

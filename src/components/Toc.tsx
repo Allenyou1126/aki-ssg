@@ -85,7 +85,7 @@ function rendToc(toc: List | ListItem, index: number = 0): ReactNode {
 	return <li key={index}>{listItems}</li>;
 }
 
-export default function Toc({ toc }: { toc: List }) {
+export default function Toc({ toc }: { toc: List | undefined }) {
 	const [mounted, setMounted] = useState(false);
 	useEffect(() => {
 		if (!mounted) {

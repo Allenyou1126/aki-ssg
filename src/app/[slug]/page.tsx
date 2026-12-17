@@ -50,11 +50,12 @@ export default async function CustomPage({
 	if (page === undefined) {
 		notFound();
 	}
+	const content = await cms.getPageContent(page.slug);
 	return (
 		<>
 			<p {...stylex.props(styles.title)}>{page.title}</p>
 			<MarkdownContent>
-				{page.markdown_content.toReactNode()}
+				{content.toReactNode()}
 			</MarkdownContent>
 			{page.enable_comment && <Comments />}
 		</>

@@ -25,15 +25,15 @@ export async function generateRssFeed() {
 		generator: "Aki-SSG",
 	});
 	const cms = await initCMS();
-	cms.getPostId().forEach((id) => {
-		const post = cms.getPost(id)!;
+	for (const post of cms.getPosts()) {
+		const content = await cms.getPostContent(post.id);
 		feed.item({
 			title: post.title,
-			description: post.markdown_content.toRssFeed(),
-			url: `https://${config.blog.hostname}/post/${id}`,
+			description: content.toRssFeed(),
+			url: `https://${config.blog.hostname}/post/${post.id}`,
 			date: post.modified_at,
 		});
-	});
+	}
 	await fs.promises.writeFile(
 		path.join(process.cwd(), "public", "feed.xml"),
 		feed.xml(),

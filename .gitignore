@@ -42,5 +42,6 @@ next-env.d.ts
 feed.xml
 
 # CMS data & Lock
+/.cms-cache/
 *.cms.lock
 *.cms.json

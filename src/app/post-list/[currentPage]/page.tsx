@@ -58,7 +58,7 @@ const style = stylex.create({
 	},
 });
 
-function PostListItem({ post }: { post: Post }) {
+function PostListItem({ post }: { post: PostMetadata }) {
 	return (
 		<div {...stylex.props(style.item)}>
 			<Link {...stylex.props(style.link)} href={`/post/${post.id}`}>

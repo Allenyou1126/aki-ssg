@@ -8,10 +8,9 @@ import type { MetadataRoute } from "next";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	const cms = await initCMS();
-	const postLinks = cms.getPostId().map((id) => {
-		const post = cms.getPost(id)!;
+	const postLinks = cms.getPosts().map((post) => {
 		return {
-			url: `https://${config.blog.hostname}/post/${id}`,
+			url: `https://${config.blog.hostname}/post/${post.id}`,
 			lastModified: post.modified_at,
 		};
 	});

@@ -1,7 +1,3 @@
-declare type Content = {
-	original_content: string;
-	markdown_content: RenderableContent;
-};
 declare type PageMetadata = {
 	slug: string;
 	title: string;
@@ -11,7 +7,6 @@ declare type PageMetadata = {
 	navigation_index: number;
 	draft: boolean;
 };
-declare type Page = Content & PageMetadata;
 declare type PostMetadata = {
 	id: number;
 	title: string;
@@ -20,12 +15,13 @@ declare type PostMetadata = {
 	modified_at: Date;
 	draft: boolean;
 };
-declare type Post = PostMetadata & Content;
 declare interface RenderableContent {
 	toReactNode(): React.ReactNode;
-	toToc(): Result;
-	toRssFeed(): string;
 	serialize(): string;
+}
+declare interface RenderablePostContent extends RenderableContent {
+	toToc(): import("mdast").List | undefined;
+	toRssFeed(): string;
 }
 declare type TocItem = {
 	display: string;
