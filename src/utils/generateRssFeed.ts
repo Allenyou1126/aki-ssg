@@ -26,10 +26,9 @@ export async function generateRssFeed() {
 	});
 	const cms = await initCMS();
 	for (const post of cms.getPosts()) {
-		const content = await cms.getPostContent(post.id);
 		feed.item({
 			title: post.title,
-			description: content.toRssFeed(),
+			description: await cms.getPostRss(post.id),
 			url: `https://${config.blog.hostname}/post/${post.id}`,
 			date: post.modified_at,
 		});

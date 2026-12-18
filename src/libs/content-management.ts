@@ -5,6 +5,7 @@ import { isProd } from "@/libs/state-management";
 import { posts, pages } from "./content/collections";
 import { loadIndex } from "./content/storage";
 import { createRepository } from "./content/repository";
+import type { DevCache } from "./content/dev-store";
 
 function friendLinks(): FriendLink[] {
     if (!config.enhanced_markdown.shuffle_friend_links) return friend_link_list;
@@ -14,11 +15,19 @@ function friendLinks(): FriendLink[] {
         .map(item => item.value);
 }
 
+async function currentIndex(root: string): Promise<Awaited<ReturnType<typeof loadIndex>> & { cache?: DevCache }> {
+    if (process.env.NODE_ENV === "development") {
+        const { index } = await import("./content/dev-index");
+        return { ...index, links: friendLinks() };
+    }
+    return loadIndex(root, isProd, friendLinks);
+}
+
 export const initCMS = cache(async () => {
     const root = process.cwd();
-    const index = await loadIndex(root, isProd, friendLinks);
-    const loadPost = createRepository(root, isProd, posts, index.posts);
-    const loadPage = createRepository(root, isProd, pages, index.pages);
+    const index = await currentIndex(root);
+    const loadPost = createRepository(root, isProd, posts, index.posts, posts.compile, index.cache);
+    const loadPage = createRepository(root, isProd, pages, index.pages, pages.compile, index.cache);
 
     return {
         getFriendLinks: () => index.links,
@@ -29,6 +38,8 @@ export const initCMS = cache(async () => {
         getPages: index.pages.values,
         getPageSlug: index.pages.keys,
         getPage: (slug: string) => index.pages.get(slug)?.data,
+        // Feed generation should not displace the pages currently being previewed.
+        getPostRss: async (id: number) => (await loadPost(id, false)).rssHtml,
 
         async getPostContent(id: number): Promise<RenderablePostContent> {
             const data = await loadPost(id);

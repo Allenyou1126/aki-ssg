@@ -23,7 +23,7 @@ export interface Collection<M extends { draft: boolean }, K extends string | num
 
 export interface Source {
     file: string; // relative to the collection's source directory
-    digest: string; // full source in production, YAML header in dev
+    digest: string; // full source except for the standalone header-only scanner
     artifact: string;
 }
 

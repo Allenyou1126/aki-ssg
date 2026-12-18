@@ -23,4 +23,23 @@ const withStylex = withStyleXBuilder({
     },
 });
 
-export default withStylex(nextConfig);
+const configured = withStylex(nextConfig);
+if (!isProd) {
+    // Append after the StyleX rules, preserving their positions in the dev cache.
+    const rules = configured.turbopack!.rules!;
+    rules["*.md"] = {
+        condition: { query: "?aki-index" },
+        loaders: ["./src/libs/content/markdown-index-loader.mjs"],
+        type: "ecmascript",
+    };
+    const ts = rules["*.ts"];
+    rules["*.ts"] = [
+        {
+            condition: { query: "?aki-revision" },
+            loaders: ["./src/libs/content/revision-loader.mjs"],
+            type: "ecmascript",
+        },
+        ...(Array.isArray(ts) ? ts : [ts]),
+    ];
+}
+export default configured;

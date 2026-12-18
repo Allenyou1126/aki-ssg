@@ -15,19 +15,38 @@ export function artifactName(key: string | number) {
     return (safe ? value : `~${digest(value)}`) + ".json";
 }
 
+export function parseHeader<M extends { draft: boolean }, K extends string | number>(
+    collection: Collection<M, K>, header: string,
+) {
+    return collection.schema.parse(load(header));
+}
+
+export function orderEntries<M extends { draft: boolean }, K extends string | number>(
+    collection: Collection<M, K>, entries: Entry<M>[],
+) {
+    const names = new Map<string, string>();
+    for (const { data, source } of entries) {
+        const name = source.artifact.toLowerCase();
+        const previous = names.get(name);
+        if (previous) throw new Error(`Conflicting ${collection.name} key ${collection.key(data)}: ${previous} and ${source.file}`);
+        names.set(name, source.file);
+    }
+    const compare = collection.compare;
+    return compare ? entries.sort((a, b) => compare(a.data, b.data)) : entries;
+}
+
 export async function loadCollection<M extends { draft: boolean }, K extends string | number>(
     root: string, collection: Collection<M, K>, production: boolean,
 ): Promise<Entry<M>[]> {
     const directory = join(root, collection.name);
     const files = (await readdir(directory)).filter(file => file.endsWith(".md"));
     const entries: Entry<M>[] = [];
-    const names = new Map<string, string>();
 
     async function read(file: string): Promise<Entry<M>> {
         const path = join(directory, file);
         try {
             const text = production ? await readFile(path, "utf8") : await readFrontmatter(path);
-            const data = collection.schema.parse(load(production ? extractFrontmatter(text) : text));
+            const data = parseHeader(collection, production ? extractFrontmatter(text) : text);
             const artifact = artifactName(collection.key(data));
             return { data, source: { file, digest: digest(text), artifact } };
         } catch (error) {
@@ -38,15 +57,8 @@ export async function loadCollection<M extends { draft: boolean }, K extends str
     // Bound open files and transient source buffers while preserving directory order.
     for (let i = 0; i < files.length; i += 10) {
         const batch = await Promise.all(files.slice(i, i + 10).map(read));
-        for (const entry of batch) {
-            const { artifact, file } = entry.source;
-            const name = artifact.toLowerCase();
-            const previous = names.get(name);
-            if (previous) throw new Error(`Conflicting ${collection.name} key ${collection.key(entry.data)}: ${previous} and ${file}`);
-            names.set(name, file);
-            if (!production || !entry.data.draft) entries.push(entry);
-        }
+        entries.push(...batch);
     }
-    const compare = collection.compare;
-    return compare ? entries.sort((a, b) => compare(a.data, b.data)) : entries;
+    const sorted = orderEntries(collection, entries);
+    return production ? sorted.filter(entry => !entry.data.draft) : sorted;
 }
