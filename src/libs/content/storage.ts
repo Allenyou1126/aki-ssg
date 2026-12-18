@@ -87,10 +87,14 @@ async function restore<M extends { draft: boolean }, K extends string | number>(
     });
 }
 
+export function indexManifestPath(root: string) {
+    return join(root, ".cms-cache", "manifest.json");
+}
+
 export async function loadIndex(root: string, production: boolean, getLinks: () => FriendLink[]) {
     const dir = join(root, ".cms-cache");
     const dataDir = join(root, "src/data");
-    const manifestPath = join(dir, "manifest.json");
+    const manifestPath = indexManifestPath(root);
     const linksPath = join(dir, "friend-links.json");
 
     async function scan() {

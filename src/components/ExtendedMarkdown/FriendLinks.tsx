@@ -74,9 +74,12 @@ function FriendLinkItem({ link }: { link: FriendLink }) {
 export default async function FriendLinks() {
 	const cms = await initCMS();
 	const linkList = cms.getFriendLinks().map((link, index) => {
-		link.avatar = link.avatar ?? getAvatar();
-		link.description = link.description ?? "";
-		return <FriendLinkItem link={link} key={index} />;
+		const normalized = {
+			...link,
+			avatar: link.avatar ?? getAvatar(),
+			description: link.description ?? "",
+		};
+		return <FriendLinkItem link={normalized} key={index} />;
 	});
 	return <div {...stylex.props(style.grid)}>{linkList}</div>;
 }
