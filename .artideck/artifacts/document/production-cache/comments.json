@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "threads": [
+    {
+      "id": "2O_Z1v8NzR",
+      "anchor": {
+        "blockId": "CRNGMvij",
+        "quote": "",
+        "ask": "approve",
+        "choice": "approve",
+        "answer": null
+      },
+      "status": "open",
+      "statusAt": "2026-12-18T14:01:16.520Z",
+      "statusBy": "human",
+      "messages": [
+        {
+          "id": "k4EmocQsne",
+          "author": "human",
+          "name": "Allenyou",
+          "avatar": "/api/avatar/gravatar/b71f87127fee1b1e7f68cdf2c2ee6e4197e4afbb13ed9664c6acfce54060a213",
+          "text": "按此实现",
+          "at": "2026-12-18T14:01:16.520Z"
+        }
+      ]
+    },
+    {
+      "id": "fbSOZ4Eu8j",
+      "anchor": {
+        "blockId": "*",
+        "quote": "",
+        "submit": true,
+        "asks": [
+          "approve"
+        ]
+      },
+      "status": "open",
+      "statusAt": "2026-12-18T14:01:17.780Z",
+      "statusBy": "human",
+      "messages": [
+        {
+          "id": "xPWKjmWRed",
+          "author": "human",
+          "name": "Allenyou",
+          "avatar": "/api/avatar/gravatar/b71f87127fee1b1e7f68cdf2c2ee6e4197e4afbb13ed9664c6acfce54060a213",
+          "text": "Submitted the answers",
+          "at": "2026-12-18T14:01:17.780Z"
+        }
+      ]
+    },
+    {
+      "id": "s09QYoTt_J",
+      "anchor": {
+        "blockId": "CRNGMvij",
+        "quote": "",
+        "ask": "approve",
+        "note": true
+      },
+      "status": "open",
+      "statusAt": "2026-12-18T14:02:53.273Z",
+      "statusBy": "agent",
+      "messages": [
+        {
+          "id": "8ndU__cs-y",
+          "author": "agent",
+          "name": "DeepSeek Harness",
+          "text": "已确认：按全文摘要判断，单独修改 Frontmatter 也重新编译该篇。开始按本稿实现。",
+          "at": "2026-12-18T14:02:53.273Z"
+        }
+      ]
+    }
+  ]
+}

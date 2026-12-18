@@ -37,7 +37,11 @@ async function refresh(root: string, getLinks: () => FriendLink[], before: strin
     const path = indexManifestPath(root);
     for (let attempt = 0; attempt < 2; attempt++) {
         try {
-            const index = await loadIndex(root, true, getLinks);
+            const index = await loadIndex(root, true, getLinks, async () => {
+                // The transformed StyleX class is part of the cached formula HAST.
+                const { mathClassName } = await import("../rehype-extension/rehype-mathjax-plus");
+                return mathClassName;
+            });
             const after = await revision(path);
             if (after && (before === after || (!before && await matchesPublication(path, after, index)))) {
                 return { revision: after, index };

@@ -8,7 +8,7 @@ import type { Artifact, Collection, Entry, Source } from "./types";
 
 export function createRepository<M extends { draft: boolean }, K extends string | number>(
     root: string, production: boolean, collection: Collection<M, K>,
-    store: { buildId?: string; get(key: K): Entry<M> | undefined },
+    store: { compilerDigest?: string; get(key: K): Entry<M> | undefined },
     compile: (text: string) => Promise<Artifact<M>> = collection.compile,
     devCache?: DevCache,
 ) {
@@ -21,15 +21,15 @@ export function createRepository<M extends { draft: boolean }, K extends string 
             if (digest(production || devCache ? text : extractFrontmatter(text)) !== source.digest) {
                 throw new Error(`Source changed since indexing; ${production ? "rebuild" : "refresh"} to retry`);
             }
-            if (process.env.NODE_ENV === "development" && process.env.AKI_TRACE) {
+            if (process.env.AKI_TRACE) {
                 console.log(`[aki:compile] ${process.pid} ${collection.name}/${source.file}`);
             }
             return compile(text);
         }
         try {
             if (!production) return await render();
-            if (!store.buildId) throw new Error("Missing CMS build ID");
-            return await loadArtifact(root, store.buildId, collection, source, render);
+            if (!store.compilerDigest) throw new Error("Missing CMS compiler digest");
+            return await loadArtifact(root, store.compilerDigest, collection, source, render);
         } catch (error) {
             throw new Error(`${path}: ${error}`, { cause: error });
         }

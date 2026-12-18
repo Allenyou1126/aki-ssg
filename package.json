@@ -5,6 +5,7 @@
 	"scripts": {
 		"dev": "next dev",
 		"prebuild": "node ./src/utils/prebuild.mjs",
+		"clean:cms": "node ./src/utils/prebuild.mjs --clean",
 		"build": "next build",
 		"start": "next start",
 		"test": "node --test tests/*.test.mjs",

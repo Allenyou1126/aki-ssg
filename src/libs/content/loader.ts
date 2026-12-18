@@ -5,8 +5,8 @@ import { load } from "js-yaml";
 import { extractFrontmatter, readFrontmatter } from "./frontmatter";
 import type { Collection, Entry } from "./types";
 
-export function digest(text: string) {
-    return createHash("sha256").update(text).digest("hex");
+export function digest(input: string | Uint8Array) {
+    return createHash("sha256").update(input).digest("hex");
 }
 
 export function artifactName(key: string | number) {

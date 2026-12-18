@@ -21,6 +21,12 @@ Aki-SSG is a static site generator that transforms your markdown contents into a
 9. Set rewrite rules for Nginx or other web server.
 10. Enjoy it!
 
+## Production build cache
+
+Use `pnpm build`, not `next build` directly: the prebuild step invalidates the previous index. Each build rescans sources, validates metadata and exports the site. `.cms-cache/` keeps compiled Markdown across builds. Editing a body or its frontmatter invalidates that entry; changes to compiler plugins, math styles, the lockfile or Node version may invalidate all entries. Dev previews use a separate in-memory cache.
+
+Run `AKI_TRACE=1 pnpm build` to see hits, misses and actual compilations. Run `pnpm clean:cms` before a build to start cold. Do not run concurrent builds or clean the cache during a build in the same checkout. Restore `.cms-cache/` only from trusted sources and never deploy it with your site.
+
 ## Rewrite rule
 
 You should add this to your virtual host configuration file.

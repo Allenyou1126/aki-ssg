@@ -19,6 +19,8 @@ async function fixture(t, count = 1) {
     const root = await fs.mkdtemp(join(tmpdir(), 'aki-content-'));
     t.after(() => fs.rm(root, { recursive: true, force: true }));
     const data = join(root, 'src/data');
+    await fs.mkdir(join(root, '.cms-cache'));
+    await fs.writeFile(join(root, '.cms-cache/compiler.sha256'), 'a'.repeat(64));
     for (const name of ['posts', 'pages']) await fs.mkdir(join(data, name), { recursive: true });
     for (let i = 1; i <= count; i++) {
         await fs.writeFile(join(data, `posts/${i}.md`), `---\nid: ${i}\ntitle: test\ncreated_at: '2024-01-01'\n---\nfirst`);
@@ -56,15 +58,15 @@ test('100 posts: index reads no artifacts; cold and warm reads touch only the ta
     assert.deepEqual(reads, []);
     assert.deepEqual(await Promise.all([get(1), get(1)]), [post, post]);
     assert.equal(compiles, 1);
-    assert.deepEqual([...new Set(reads)].sort(), ['.cms-cache/posts/1.json', 'src/data/posts/1.md']);
+    assert.deepEqual([...new Set(reads)].sort(), ['.cms-cache/.integrity/posts/1.json', 'src/data/posts/1.md']);
     reads.length = 0;
     assert.deepEqual(await get(1), post);
-    assert.deepEqual(reads, ['.cms-cache/posts/1.json']);
+    assert.deepEqual(reads, ['.cms-cache/.integrity/posts/1.json', '.cms-cache/posts/1.json']);
     const page = createRepository(root, true, pages, warm.pages, async () => ({ hastTree: tree }));
     await page('about');
     reads.length = 0;
     assert.deepEqual(await page('about'), { hastTree: tree });
-    assert.deepEqual(reads, ['.cms-cache/pages/about.json']);
+    assert.deepEqual(reads, ['.cms-cache/.integrity/pages/about.json', '.cms-cache/pages/about.json']);
     await fs.writeFile(join(cache, 'posts/1.json'), '{bad');
     assert.deepEqual(await get(1), post);
     assert.equal(compiles, 2);
@@ -80,9 +82,100 @@ test('two processes publish one index and compile a shared post only once', asyn
     assert.deepEqual(results.map(r => r.stdout.trim()), ['first', 'first']);
     assert.equal(await fs.readFile(join(root, 'compiled'), 'utf8'), '1');
     assert.deepEqual(await fs.readdir(join(root, '.cms-cache/posts')), ['1.json']);
+    await fs.unlink(join(root, '.cms-cache/manifest.json'));
+    await Promise.all([worker(), worker()]);
+    assert.equal(await fs.readFile(join(root, 'compiled'), 'utf8'), '1');
 });
 
-test('a swapped, internally damaged or previous-snapshot artifact cannot masquerade as a hit', async t => {
+test('full source, compiler inputs and StyleX class determine reuse, not build ID or source name', async t => {
+    const root = await fixture(t, 2);
+    const cache = join(root, '.cms-cache');
+    const file = join(root, 'src/data/posts/1.md');
+    const original = await fs.readFile(file, 'utf8');
+    const compiled = [];
+    async function build(math = 'math-a') {
+        await fs.rm(join(cache, 'manifest.json'), {force: true});
+        const index = await loadIndex(root, true, noLinks, async () => math);
+        const get = createRepository(root, true, posts, index.posts, async text => {
+            compiled.push(text.match(/id: (\d+)/)[1]);
+            return { ...post, rssHtml: text };
+        });
+        for (const id of index.posts.keys()) await get(id);
+        return index;
+    }
+    const cold = await build();
+    const paths = ['posts/1.json', '.integrity/posts/1.json'];
+    const timestamps = () => Promise.all(paths.map(async p => (await fs.stat(join(cache, p), {bigint:true})).mtimeNs));
+    const before = await timestamps();
+    await fs.utimes(file, 100, 100);
+    const warm = await build();
+    assert.notEqual(cold.posts.buildId, warm.posts.buildId);
+    assert.deepEqual(await timestamps(), before);
+    assert.deepEqual(compiled.splice(0), ['2','1']);
+    await fs.writeFile(file, original.replace('first', 'other'));
+    await build();
+    assert.deepEqual(compiled.splice(0), ['1']);
+    await fs.writeFile(file, original.replace('first', 'other').replace('title: test', 'title: news'));
+    assert.equal((await build()).posts.get(1).data.title, 'news');
+    assert.deepEqual(compiled.splice(0), ['1']);
+    await fs.rename(file, join(root, 'src/data/posts/renamed.md'));
+    await build();
+    assert.deepEqual(compiled, []);
+    await build('math-b');
+    assert.deepEqual(compiled.splice(0), ['2','1']);
+    await fs.writeFile(join(cache, 'compiler.sha256'), 'b'.repeat(64));
+    await build('math-b');
+    await build('math-b');
+    assert.deepEqual(compiled, ['2','1']);
+});
+
+test('prune only after validation, dropping deleted, draft and re-keyed artifacts and checksums', async t => {
+    const root = await fixture(t, 3);
+    const cache = join(root, '.cms-cache');
+    const index = await loadIndex(root, true, noLinks);
+    const get = createRepository(root, true, posts, index.posts, async () => post);
+    for (const id of [1,2,3]) await get(id);
+    await createRepository(root, true, pages, index.pages, async () => ({hastTree:tree}))('about');
+    await fs.writeFile(join(cache,'posts/note.txt'), 'keep');
+    await fs.unlink(join(cache,'manifest.json'));
+    await fs.unlink(join(root,'src/data/posts/1.md'));
+    await fs.writeFile(join(root, 'src/data/posts/2.md'), '---\nid: 2\ntitle: hidden\ncreated_at: 2025-01-01\ndraft: true\n---');
+    await fs.writeFile(join(root, 'src/data/pages/site.md'), 'bad');
+    await assert.rejects(loadIndex(root,true,noLinks), /site.md/);
+    await fs.access(join(cache,'posts/1.json'));
+    await fs.writeFile(join(root, 'src/data/pages/site.md'), '---\nslug: new\ntitle: New\n---');
+    const next = await loadIndex(root,true,noLinks);
+    assert.deepEqual(next.posts.keys(), [3]);
+    assert.deepEqual(next.pages.keys(), ['new']);
+    assert.deepEqual((await fs.readdir(join(cache,'posts'))).sort(), ['3.json','note.txt']);
+    assert.deepEqual(await fs.readdir(join(cache,'.integrity/posts')), ['3.json']);
+    for (const path of ['pages','.integrity/pages']) assert.deepEqual(await fs.readdir(join(cache,path)), []);
+});
+
+test('interrupted checksum publication and corrupt sidecars never return uncommitted bodies', async t => {
+    const root = await fixture(t);
+    const record = join(root, '.cms-cache/.integrity/posts/1.json');
+    const index = await loadIndex(root,true,noLinks);
+    let calls = 0;
+    const get = createRepository(root,true,posts,index.posts,async () => ({...post, rssHtml: String(++calls)}));
+    const original = fs.rename;
+    t.mock.method(fs,'rename',async (from,to) => {
+        if (to === record) throw new Error('interrupted publication');
+        return original(from,to);
+    });
+    syncBuiltinESMExports();
+    try { await assert.rejects(get(1), /interrupted publication/); }
+    finally { t.mock.restoreAll(); syncBuiltinESMExports(); }
+    assert.equal((await get(1)).rssHtml,'2');
+    await fs.writeFile(record,'{');
+    assert.equal((await get(1)).rssHtml,'3');
+    const meta = JSON.parse(await fs.readFile(record));
+    await fs.writeFile(record,JSON.stringify({...meta,checksum:'bad'}));
+    assert.equal((await get(1)).rssHtml,'4');
+    assert.equal((await get(1)).rssHtml,'4');
+});
+
+test('swaps and damage are rejected but a new snapshot can reuse verified artifacts', async t => {
     const root = await fixture(t, 2);
     const cache = join(root, '.cms-cache');
     const first = join(cache, 'posts/1.json');
@@ -108,7 +201,7 @@ test('a swapped, internally damaged or previous-snapshot artifact cannot masquer
     await fs.unlink(join(cache, 'manifest.json'));
     const reopened = await open();
     await reopened(1);
-    assert.deepEqual(compiled, ['1', '2', '1', '1', '1']);
+    assert.deepEqual(compiled, ['1', '2', '1', '1']);
 });
 
 test('a failed index writer holds its lock until every pending rename has finished', async t => {
@@ -169,6 +262,7 @@ test('failed compilation releases the lock; different keys proceed independently
 
 test('dev does not use disk cache and detects edits to metadata before loading', async t => {
     const root = await fixture(t);
+    await fs.rm(join(root, '.cms-cache'), { recursive: true });
     const index = await loadIndex(root, false, noLinks);
     const file = join(root, 'src/data/posts/1.md');
     await fs.writeFile(file, `---\nid: 2\ntitle: Updated\nmodified_at: '2024-01-01'\n---\nbody`);
